@@ -1,0 +1,61 @@
+// ChatSimulation.java
+class LoggerUtility {
+    private static LoggerUtility instance = null;
+
+    private LoggerUtility() {}
+
+    public static synchronized LoggerUtility getInstance() {
+        if (instance == null)
+            instance = new LoggerUtility();
+        return instance;
+    }
+
+    public synchronized void log(String msg) {
+        System.out.println(Thread.currentThread().getName() + ": " + msg);
+    }
+}
+
+class ChatRoom {
+    private final LoggerUtility logger = LoggerUtility.getInstance();
+
+    public synchronized void sendMessage(String user, String message) {
+        logger.log(user + " says: " + message);
+    }
+}
+
+class UserThread extends Thread {
+    private ChatRoom room;
+    private String[] messages = {
+        "Hi!", "How are you?", "Let's study OOPs!", "Bye!"
+    };
+
+    UserThread(String name, ChatRoom room) {
+        super(name);
+        this.room = room;
+    }
+
+    public void run() {
+        for (String msg : messages) {
+            room.sendMessage(getName(), msg);
+            try {
+                Thread.sleep(500);
+            } catch (InterruptedException e) {
+                System.out.println(e);
+            }
+        }
+    }
+}
+
+public class ChatSimulation {
+    public static void main(String[] args) {
+        ChatRoom room = new ChatRoom();
+
+        UserThread u1 = new UserThread("Alice", room);
+        UserThread u2 = new UserThread("Bob", room);
+        UserThread u3 = new UserThread("Charlie", room);
+
+        u1.start();
+        u2.start();
+        u3.start();
+    }
+}
